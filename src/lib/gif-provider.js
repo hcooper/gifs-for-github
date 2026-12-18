@@ -18,7 +18,7 @@ export default class GifProvider {
   }
 
   // Given a raw GIF object from the provider's API, returns normalised URLs for display.
-  // { previewUrl: string, previewWidth: number, previewHeight: number, fullSizeUrl: string }
+  // { previewUrl: string, previewWidth: number, previewHeight: number, fullSizeUrl: string, alt?: string }
   getGifUrls(_gif) {
     throw new Error('Not implemented');
   }

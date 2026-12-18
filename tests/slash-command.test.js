@@ -265,3 +265,29 @@ test('the ! shortcut is off by default', async ({ page }) => {
   await page.clock.runFor(500);
   await expect(page.locator(popup)).toHaveCount(0);
 });
+
+const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const size = (url, width) => ({ gif: { url, width, height: 90, size: 1 } });
+
+test('KLIPY GIFs are inserted with their slug as alt text', async ({ page }) => {
+  await setup(page, { giphyApiKey: '', klipyCustomerId: 'test-customer', gifWidth: '300' });
+  await page.locator('#a').fill('/gif cats');
+  await page.waitForFunction(() => globalThis.requests.length > 0);
+  const gifs = [{
+    slug: 'dancing-cats-"<x>--ke6FvedGq',
+    file: {
+      hd: size('https://example.invalid/klipy.gif', 480),
+      md: size('https://example.invalid/md.gif', 240),
+      sm: size(pixel, 145),
+      xs: size(pixel, 90),
+    },
+  }];
+  await page.evaluate((gifs) => {
+    globalThis.requests[0].resolve({ status: 200, json: async () => ({ data: { data: gifs } }) });
+  }, gifs);
+  await page.clock.runFor(20);
+  await page.locator(images).first().click();
+  await expect(page.locator('#a')).toHaveValue(
+    '<img src="https://example.invalid/klipy.gif" alt="dancing-cats-&quot;&lt;x&gt;" width="300"/>',
+  );
+});

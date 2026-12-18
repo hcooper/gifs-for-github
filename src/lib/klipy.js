@@ -5,6 +5,11 @@ import GifProvider from './gif-provider.js';
 const BASE_URL = 'https://api.klipy.com/api/v1';
 const API_KEY = KLIPY_API_KEY;
 
+// KLIPY slugs end in a per-request tag, like `surewhynot--knUCLVZTD`: drop it
+function slugWithoutTag(slug) {
+  return slug?.replace(/--[^-]*$/, '');
+}
+
 export default class Klipy extends GifProvider {
   constructor() {
     super();
@@ -63,6 +68,7 @@ export default class Klipy extends GifProvider {
       previewWidth: sm.gif.width,
       previewHeight: sm.gif.height,
       fullSizeUrl,
+      alt: slugWithoutTag(gif.slug),
     };
   }
 }

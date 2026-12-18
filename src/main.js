@@ -394,7 +394,7 @@ async function performSearch(event) {
  */
 function getFormattedGif(gif) {
   const MAX_GIF_WIDTH = 145;
-  const { previewUrl, previewWidth, previewHeight, fullSizeUrl } = gifProvider.getGifUrls(gif);
+  const { previewUrl, previewWidth, previewHeight, fullSizeUrl, alt } = gifProvider.getGifUrls(gif);
   const height = Math.floor((previewHeight * MAX_GIF_WIDTH) / previewWidth);
 
   // Generate a random pastel colour to use as an image placeholder
@@ -409,6 +409,7 @@ function getFormattedGif(gif) {
         height={height}
         style={{ 'background-color': hsl }}
         data-full-size-url={fullSizeUrl}
+        data-alt={alt || ''}
         class="ghg-gif-selection"
       />
     </div>
@@ -486,6 +487,7 @@ async function selectGif(event) {
   const form = event.target.closest('.ghg-has-gif-field');
   const trigger = select('.ghg-trigger', form);
   const gifUrl = event.target.dataset.fullSizeUrl;
+  const gifAlt = event.target.dataset.alt;
   debugLog(`Inserting GIF: ${gifUrl}`);
 
   const textArea = form.querySelector(TEXTAREA_SELECTORS);
@@ -506,6 +508,7 @@ async function selectGif(event) {
   const gifSnippet = formatGif({
     url: gifUrl,
     width: gifWidth,
+    alt: gifAlt,
     collapsible: useCollapsibleGifs,
     summary: searchQuery,
   });

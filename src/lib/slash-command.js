@@ -113,7 +113,7 @@ function renderGifs(container, gifs) {
   const MAX_WIDTH = 145;
 
   for (const gif of gifs) {
-    const { previewUrl, previewWidth, previewHeight, fullSizeUrl } =
+    const { previewUrl, previewWidth, previewHeight, fullSizeUrl, alt } =
       provider.getGifUrls(gif);
     const height = Math.floor((previewHeight * MAX_WIDTH) / previewWidth);
     const hsl = `hsl(${360 * Math.random()}, ${
@@ -137,14 +137,14 @@ function renderGifs(container, gifs) {
 
     const img = element.querySelector('img');
     img.addEventListener('click', () => {
-      handleGifSelect(fullSizeUrl);
+      handleGifSelect(fullSizeUrl, alt);
     });
 
     img.addEventListener('keydown', (event) => {
       if (!event.isComposing && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         event.stopPropagation();
-        handleGifSelect(fullSizeUrl);
+        handleGifSelect(fullSizeUrl, alt);
       }
     });
 
@@ -166,7 +166,7 @@ function renderGifs(container, gifs) {
   }, 10);
 }
 
-async function handleGifSelect(gifUrl) {
+async function handleGifSelect(gifUrl, gifAlt) {
   const capturedElement = activeElement;
   const capturedMatch = activeMatch;
 
@@ -184,6 +184,7 @@ async function handleGifSelect(gifUrl) {
   const replacement = formatGif({
     url: gifUrl,
     width: gifWidth,
+    alt: gifAlt,
     collapsible: useCollapsible,
     summary: query,
   });
